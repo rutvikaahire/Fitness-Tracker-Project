@@ -20,15 +20,6 @@ It then:
 5. counts repetitions for the detected movement
 6. displays the final result in a browser interface
 
-## Demo Screenshots
-
-<p align="center">
-	<img src="static/reps_plot.png" alt="Repetition plot for squat" width="700">
-</p>
-
-<p align="center">
-	<img src="static/luis-reyes-mTorQ9gFfOg-unsplash.jpg" alt="Gym weights image" width="700">
-</p>
 
 ## Supported Exercises
 
@@ -146,6 +137,3 @@ http://127.0.0.1:5000
 - Improve mobile responsiveness and visual polish
 - Add deployment instructions for a cloud host
 
-## License
-
-Add a license here if you plan to publish the project publicly.
