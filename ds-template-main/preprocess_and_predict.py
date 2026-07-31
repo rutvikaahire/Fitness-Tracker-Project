@@ -9,10 +9,9 @@ import joblib
 import math
 import scipy
 from scipy.signal import find_peaks
-sys.path.append(os.path.abspath("../../Fitness Tracker Project/data-science-template-main/src/features"))
-from DataTransformation import LowPassFilter, PrincipalComponentAnalysis
-from TemporalAbstraction import NumericalAbstraction
-from FrequencyAbstraction import FourierTransformation
+from src.features.DataTransformation import LowPassFilter, PrincipalComponentAnalysis
+from src.features.TemporalAbstraction import NumericalAbstraction
+from src.features.FrequencyAbstraction import FourierTransformation
 from sklearn.cluster import KMeans
 import matplotlib
 matplotlib.use('Agg')
@@ -268,21 +267,25 @@ def count_reps(dataset, exercise):
     plt.show()
     
     # Save plot to static folder
-    plot_filename = '../../Fitness Tracker Project/data-science-template-main/static/reps_plot.png'
+    plot_filename = os.path.join(os.path.dirname(__file__), "static", "reps_plot.png")
     plt.savefig(plot_filename)
     plt.close()
     
     return len(peaks), plot_filename
 
 
-def load_model(model_path='models/exercise_model.pkl'):
+def load_model(model_path='src/models/exercise_model.pkl'):
     return joblib.load(model_path)
 
 def predict(model, data):
-    model_training_data = pd.read_csv("../../Fitness Tracker Project/data-science-template-main/data/external/model_training_data.csv")
-    required_columns = model_training_data.columns.tolist()
-    
-    
+    try:
+        model_training_data = pd.read_csv(os.path.join(os.path.dirname(__file__), "data", "external", "model_training_data.csv"))
+        required_columns = model_training_data.columns.tolist()
+    except Exception:
+        # Fall back to using the columns available in the processed data
+        required_columns = data.columns.tolist()
+
+
     inter_data = data.drop(["participant", "category", "set"], axis=1)
     
     
@@ -306,14 +309,15 @@ def predict(model, data):
             data_model[col] = 0
 
     data_model = data_model[required_columns]
-    data_model.drop(columns=['epoch (ms)'], inplace=True)
+    if 'epoch (ms)' in data_model.columns:
+        data_model.drop(columns=['epoch (ms)'], inplace=True)
 
     predictions = model.predict(data_model)
     prediction_probabilities = model.predict_proba(data_model)
     accuracy = model.score(data_model, predictions)
     return predictions, prediction_probabilities, accuracy
 
-def main(acc_file_path, gyr_file_path, model_path='../../Fitness Tracker Project/data-science-template-main/src/models/exercise_model.pkl'):
+def main(acc_file_path, gyr_file_path, model_path='src/models/exercise_model.pkl'):
     data = preprocess_data(acc_file_path, gyr_file_path)
     model = load_model(model_path)
     predictions, prediction_probabilities, accuracy = predict(model, data)
